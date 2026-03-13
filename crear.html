@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agregar Libro</title>
+  <style>
+      body { font-family: Arial, sans-serif; margin: 20px; max-width: 500px; }
+      .form-group { margin-bottom: 15px; }
+      label { display: block; margin-bottom: 5px; font-weight: bold; }
+      input { width: 100%; padding: 8px; box-sizing: border-box; }
+      .btn { padding: 10px 15px; cursor: pointer; border: none; border-radius: 4px; font-size: 16px; }
+      .btn-guardar { background-color: #28a745; color: white; }
+      .btn-cancelar { background-color: #6c757d; color: white; text-decoration: none; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<h1>✨ Agregar Nuevo Libro</h1>
+
+<form id="form-crear">
+  <div class="form-group">
+    <label for="titulo">Título:</label>
+    <input type="text" id="titulo" required>
+  </div>
+  <div class="form-group">
+    <label for="autor">Autor:</label>
+    <input type="text" id="autor" required>
+  </div>
+  <div class="form-group">
+    <label for="editorial">Editorial:</label>
+    <input type="text" id="editorial" required>
+  </div>
+  <div class="form-group">
+    <label for="anio">Año de Publicación:</label>
+    <input type="number" id="anio" required>
+  </div>
+
+  <button type="submit" class="btn btn-guardar">Guardar Libro</button>
+  <a href="index.html" class="btn btn-cancelar">Cancelar</a>
+</form>
+
+<script>
+  document.getElementById('form-crear').addEventListener('submit', async function(event) {
+    // Evitamos que la página se recargue al enviar el formulario
+    event.preventDefault();
+
+    // Recopilamos los datos de los inputs
+    const nuevoLibro = {
+      titulo: document.getElementById('titulo').value,
+      autor: document.getElementById('autor').value,
+      editorial: document.getElementById('editorial').value,
+      // Aseguramos que el año se envíe como número y no como texto
+      anio_publicacion: parseInt(document.getElementById('anio').value, 10)
+    };
+
+    try {
+      // Hacemos la petición POST a nuestra API
+      const response = await fetch('http://localhost:3000/libros', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(nuevoLibro)
+      });
+
+      // Para validar que la petición fue un éxito desde el punto de vista del protocolo HTTP
+      if (response.ok) {
+        alert('¡Libro guardado con éxito!');
+        // Nos regresamos al listado principal
+        window.location.href = 'index.html';
+      } else {
+        alert('Hubo un problema al guardar el libro.');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('No se pudo conectar con el servidor.');
+    }
+  });
+</script>
+
+</body>
+</html>

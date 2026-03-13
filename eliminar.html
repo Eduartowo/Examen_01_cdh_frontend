@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eliminar Libro</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+    .contenedor { max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #dc3545; border-radius: 8px; background-color: #fff8f8; }
+    h1 { color: #dc3545; }
+    .libro-info { font-size: 1.2em; margin: 20px 0; font-weight: bold; }
+    .btn { padding: 10px 20px; font-size: 16px; margin: 5px; cursor: pointer; border: none; border-radius: 4px; }
+    .btn-peligro { background-color: #dc3545; color: white; font-weight: bold; }
+    .btn-cancelar { background-color: #6c757d; color: white; text-decoration: none; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<div class="contenedor">
+  <h1>⚠️ Advertencia</h1>
+  <p>¿Estás completamente seguro de que deseas eliminar este libro de tu biblioteca?</p>
+
+  <div id="libro-info" class="libro-info">
+    Cargando información del libro...
+  </div>
+
+  <button id="btn-eliminar" class="btn btn-peligro" style="display: none;">Sí, eliminar definitivamente</button>
+  <a href="index.html" class="btn btn-cancelar">No, regresar al inicio</a>
+</div>
+
+<script>
+  // 1. Agarramos el ID de la URL
+  const parametros = new URLSearchParams(window.location.search);
+  const libroId = parametros.get('id');
+
+  if (!libroId) {
+    alert('¡Error! No se especificó qué libro eliminar.');
+    window.location.href = 'index.html';
+  }
+
+  // Elementos del DOM
+  const infoDiv = document.getElementById('libro-info');
+  const btnEliminar = document.getElementById('btn-eliminar');
+
+  // 2. Traer el libro desde la API para mostrárselo al usuario
+  async function cargarLibro() {
+    try {
+      const response = await fetch(`http://localhost:3000/libros/${libroId}`);
+      if (response.ok) {
+        const libro = await response.json();
+        infoDiv.innerHTML = `📚 "${libro.titulo}" de ${libro.autor}`;
+        // Mostramos el botón rojo solo si el libro sí existe
+        btnEliminar.style.display = 'inline-block';
+      } else {
+        infoDiv.innerHTML = 'El libro no existe o ya fue eliminado.';
+      }
+    } catch (error) {
+      console.error('Error al cargar el libro:', error);
+      infoDiv.innerHTML = 'Error de conexión con el servidor.';
+    }
+  }
+
+  // 3. Ejecutar la eliminación (DELETE)
+  btnEliminar.addEventListener('click', async () => {
+    // Un último aviso de confirmación nativo de JS
+    const confirmacionFinal = confirm('Esta acción no se puede deshacer. ¿Proceder?');
+
+    if (confirmacionFinal) {
+      try {
+        const response = await fetch(`http://localhost:3000/libros/${libroId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          alert('¡El libro fue eliminado de la existencia!');
+          window.location.href = 'index.html';
+        } else {
+          alert('No se pudo eliminar. Revisa si el backend sigue corriendo.');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error de conexión al intentar eliminar.');
+      }
+    }
+  });
+
+  // Disparamos la carga en cuanto abran la página
+  window.onload = cargarLibro;
+</script>
+
+</body>
+</html>
